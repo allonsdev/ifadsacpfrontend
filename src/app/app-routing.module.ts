@@ -67,7 +67,9 @@ import { RoadUsersComponent } from './components/roadusers/roaduser';
 import { SBUComponent } from './components/sbu/sbu';
 import { EmploymentComponent } from './components/employee/employee';
 import { IrrigationSchemesComponent } from './components/scheme/scheme';
-
+import { YBUComponent } from './components/ybu/ybu';
+import { SbusComponent } from './components/sbus/sbus';
+import { YbusComponent } from './components/ybus/ybus';
 const routes: Routes = [
   {
     path: 'home',
@@ -109,6 +111,11 @@ const routes: Routes = [
 {
   path: 'sbu',
   component: SBUComponent,
+  canActivate: [authGuard],
+},
+{
+  path: 'ybu',
+  component: YBUComponent,
   canActivate: [authGuard],
 },
 {
@@ -293,6 +300,16 @@ const routes: Routes = [
       {
         path: 'waterpoints',
         component: WaterpointsComponent,
+        canActivate: [authGuard],
+      },
+       {
+        path: 'sbus',
+        component: SbusComponent,
+        canActivate: [authGuard],
+      },
+       {
+        path: 'ybus',
+        component: YbusComponent,
         canActivate: [authGuard],
       },
       { path: 'roads', component: RoadsComponent, canActivate: [authGuard] },

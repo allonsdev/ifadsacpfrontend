@@ -298,8 +298,8 @@ export class ProjectgeocoverageComponent implements OnInit {
       const marker = L.marker(coordinates as L.LatLngExpression, {
         icon: L.icon({
           iconUrl,
-          iconSize: [35, 35],
-          iconAnchor: [17, 17],
+          iconSize: [46, 46],   // 35 * 1.3 ≈ 45.5, rounded to 46
+          iconAnchor: [23, 23], // half of iconSize, keeps icon centered on coordinate
         }),
       }).addTo(this.map); // Use icon URL when adding marker
       marker
@@ -317,6 +317,10 @@ export class ProjectgeocoverageComponent implements OnInit {
         return 'assets/img/water.png';
       case 'Irrigation Scheme':
         return 'assets/img/green.png';
+      case 'School Business Unit':
+        return 'assets/img/school.png';
+      case 'Youth Business Unit':
+        return 'assets/img/youth.png';
       default:
         return 'assets/img/red.png';
     }
@@ -355,64 +359,6 @@ export class ProjectgeocoverageComponent implements OnInit {
     this.map.fitBounds(this.geoJSONProvincesLayer.getBounds());
   }
 
-  // addGeoJSONProvincesLayer() {
-  //   if (!provinces || !('features' in provinces)) {
-  //     console.error('Invalid GeoJSON data');
-  //     return;
-  //   }
-
-  //   // Filter only the provinces that are highlighted (from API)
-  //   const selectedProvincesData = (
-  //     provinces as GeoJSON.FeatureCollection
-  //   ).features.filter(
-  //     (feature: GeoJSON.Feature) =>
-  //       this.highlightedProvinces[feature.properties?.['name']]
-  //   );
-
-  //   if (selectedProvincesData.length === 0) {
-  //     console.warn('No matching provinces found from API data');
-  //     return;
-  //   }
-
-  //   // Remove previous province layer before adding a new one
-  //   if (this.geoJSONProvincesLayer) {
-  //     this.map.removeLayer(this.geoJSONProvincesLayer);
-  //   }
-
-  //   // Add filtered provinces to the map
-  //   this.geoJSONProvincesLayer = L.geoJSON(
-  //     {
-  //       type: 'FeatureCollection',
-  //       features: selectedProvincesData,
-  //     } as GeoJSON.FeatureCollection,
-  //     {
-  //       style: (feature: any) => ({
-  //         fillColor: 'green', // Highlight only API provinces
-  //         fillOpacity: 0.5,
-  //         color: 'black',
-  //         weight: 2,
-  //       }),
-  //       onEachFeature: (feature, layer) => {
-  //         if (feature.properties?.name) {
-  //           layer
-  //             .bindTooltip(feature.properties.name, {
-  //               permanent: true,
-  //               direction: 'center',
-  //               className: 'province-label',
-  //             })
-  //             .openTooltip();
-  //         }
-  //       },
-  //     }
-  //   ).addTo(this.map);
-
-  //   // Fit bounds to the highlighted provinces
-  //   const bounds = this.geoJSONProvincesLayer.getBounds();
-  //   if (bounds.isValid()) {
-  //     this.map.fitBounds(bounds);
-  //   }
-  // }
-
   clearGeoJSONProvincesLayer() {
     if (this.map && this.geoJSONProvincesLayer) {
       this.map.removeLayer(this.geoJSONProvincesLayer);
@@ -433,20 +379,6 @@ export class ProjectgeocoverageComponent implements OnInit {
         this.addGeoJSONDistrictsLayer(); // Call the function after fetching data
       });
   }
-
-  // addGeoJSONDistrictsLayer() {
-  //   this.geoJSONDistrictsLayer = L.geoJSON(districts, {
-  //     style: (feature: any) => ({
-  //       fillColor: this.highlightedDistricts[feature.properties.DISTRICT]
-  //         ? 'green'
-  //         : 'transparent',
-  //       fillOpacity: 0.5,
-  //       color: 'black',
-  //       weight: 1,
-  //     }),
-  //   }).addTo(this.map);
-  //   this.map.fitBounds(this.geoJSONDistrictsLayer.getBounds());
-  // }
 
   addGeoJSONDistrictsLayer() {
     if (!districts || !('features' in districts)) {

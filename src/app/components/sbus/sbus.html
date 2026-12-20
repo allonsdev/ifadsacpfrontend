@@ -1,0 +1,168 @@
+<!-- ===================== MODAL ===================== -->
+<div class="modal fade" id="sbumodal" tabindex="-1" role="dialog" aria-labelledby="schoolbusinessunitprojects"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header m-0">School Business Unit
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="card card-plain">
+                    <div class="card-body">
+                        <form role="form text-left" class="tab-content">
+
+                            <!-- Hidden fields — zeroed out, not visible to user -->
+                            <input type="hidden" id="sbuLatitude" [(ngModel)]="sbu.latitude" name="latitude" [value]="0">
+                            <input type="hidden" id="sbuLongitude" [(ngModel)]="sbu.longitude" name="longitude" [value]="0">
+                            <input type="hidden" id="sbuNumberOfHouseholds" [(ngModel)]="sbu.numberOfHouseholds" name="numberOfHouseholds" [value]="0">
+                            <input type="hidden" id="sbuNumberOfIndividuals" [(ngModel)]="sbu.numberOfIndividuals" name="numberOfIndividuals" [value]="0">
+
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="sbuName">Name</label>
+                                    <input class="form-control" type="text" id="sbuName" [(ngModel)]="sbu.name"
+                                        name="name">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="sbuProvince">Province</label>
+                                    <select class="form-control" id="sbuProvince" [(ngModel)]="sbu.province"
+                                        name="province" (change)="onProvinceSelect($event)">
+                                        <option value="" disabled selected>Select Province</option>
+                                        <option *ngFor="let item of provinces" value={{item.Name}}>{{item.Name}}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="sbuDistrict">District</label>
+                                    <select class="form-control" id="sbuDistrict" [(ngModel)]="sbu.district"
+                                        name="district" (change)="onDistrictSelect($event)">
+                                        <option value="" disabled selected>Select District</option>
+                                        <option *ngFor="let item of filteredDistricts" value={{item.Name}}>{{item.Name}}
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="sbuWard">Ward</label>
+                                    <select class="form-control" id="sbuWard" [(ngModel)]="sbu.ward" name="ward">
+                                        <option *ngFor="let item of filteredWards" value={{item.Name}}>{{item.Name}}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="sbuVillage">Village</label>
+                                    <input class="form-control" type="text" id="sbuVillage"
+                                        [(ngModel)]="sbu.village" name="village">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <!-- Label renamed: Men → Male Students -->
+                                    <label for="sbuMen">Male Students</label>
+                                    <input class="form-control" type="number" id="sbuMen" [(ngModel)]="sbu.men"
+                                        name="men">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <!-- Label renamed: Women → Female Students -->
+                                    <label for="sbuWomen">Female Students</label>
+                                    <input class="form-control" type="number" id="sbuWomen" [(ngModel)]="sbu.women"
+                                        name="women">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <!-- Label renamed: Youth → Total Students -->
+                                    <label for="sbuYouth">Total Students</label>
+                                    <input class="form-control" type="number" id="sbuYouth" [(ngModel)]="sbu.youth"
+                                        name="youth">
+                                </div>
+                            </div>
+                            <div class="row">
+    <div class="col-md-6">
+        <div class="form-group">
+            <label for="sbuLatitude">Latitude</label>
+            <input type="number" step="any" class="form-control" id="sbuLatitude"
+                   [(ngModel)]="sbu.latitude" name="latitude" [value]="sbu.latitude"
+                   placeholder="e.g. -22.4587">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+            <label for="sbuLongitude">Longitude</label>
+            <input type="number" step="any" class="form-control" id="sbuLongitude"
+                   [(ngModel)]="sbu.longitude" name="longitude" [value]="sbu.longitude"
+                   placeholder="e.g. 29.9060">
+        </div>
+    </div>
+</div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button *ngIf="sbu.id === 0 || sbu.id === undefined" type="button"
+                    class="btn bg-gradient-primary" (click)="createSchoolBusinessUnit()">Save</button>
+                <button *ngIf="sbu.id > 0 && currentUser.permissions.includes('AddOrEditSchoolBusinessUnit')"
+                    type="button" class="btn bg-gradient-primary" (click)="updateSchoolBusinessUnit()">Update</button>
+                <button type="button" class="btn btn-link  ml-auto" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== LIST ===================== -->
+<div class="card">
+    <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+        <h6>School Business Units</h6>
+        <button type="button" class="btn bg-gradient-primary btn-sm mb-0" data-bs-toggle="modal"
+            data-bs-target="#sbumodal" (click)="openAddModal()">
+            + Add School Business Unit
+        </button>
+    </div>
+    <div class="card-body px-0 pt-0 pb-2">
+        <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Name</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Province</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">District</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Ward</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Village</th>
+
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Male Students</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Female Students</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Total Students</th>
+                        <th class="text-secondary opacity-7"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of sbus">
+                        <td>{{item.name}}</td>
+                        <td>{{item.province}}</td>
+                        <td>{{item.district}}</td>
+                        <td>{{item.ward}}</td>
+                        <td>{{item.village}}</td>
+                        <td>{{item.men}}</td>
+                        <td>{{item.women}}</td>
+                        <td>{{item.youth}}</td>
+                        <td>
+                            <button type="button" class="btn btn-link text-dark px-2 mb-0" data-bs-toggle="modal"
+                                data-bs-target="#sbumodal" (click)="openEditModal(item)">
+                                Edit
+                            </button>
+                            <button type="button" class="btn btn-link text-danger px-2 mb-0"
+                                (click)="deleteSchoolBusinessUnit(item.id)">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="sbus.length === 0">
+                        <td colspan="9" class="text-center">No records found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -106,7 +106,9 @@ import { SBUComponent } from './components/sbu/sbu';
 import { EmploymentComponent } from './components/employee/employee';
 
 import { IrrigationSchemesComponent } from './components/scheme/scheme';
-
+import { YBUComponent } from './components/ybu/ybu';
+import { SbusComponent } from './components/sbus/sbus';
+import { YbusComponent } from './components/ybus/ybus';
 @NgModule({
   declarations: [
     AppComponent,
@@ -193,8 +195,11 @@ import { IrrigationSchemesComponent } from './components/scheme/scheme';
     WaterUsersComponent,
     RoadUsersComponent,
     SBUComponent,
+    YBUComponent,
     EmploymentComponent,
-    IrrigationSchemesComponent
+    IrrigationSchemesComponent,
+  SbusComponent,
+  YbusComponent
   ],
   imports: [
     BrowserModule,

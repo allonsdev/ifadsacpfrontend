@@ -39,8 +39,6 @@
               "node_modules/datatables.net-scroller-dt/css/scroller.dataTables.css",
               "node_modules/primeng/resources/themes/lara-light-blue/theme.css",
               "node_modules/primeng/resources/primeng.min.css"
-              
-
             ],
             "scripts": [
               "node_modules/jquery/dist/jquery.min.js",
@@ -71,7 +69,17 @@
                   "maximumError": "4kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": {
+                  "inline": false
+                }
+              }
             },
             "development": {
               "buildOptimizer": false,

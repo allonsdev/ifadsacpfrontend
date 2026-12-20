@@ -1,211 +1,260 @@
-import { Component } from '@angular/core';
-import * as XLSX from 'xlsx'; // Import XLSX for reading Excel files
-import { HttpClient } from '@angular/common/http'; // Import HttpClient for making API calls
-import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+import * as XLSX from 'xlsx';
+import { HttpClient } from '@angular/common/http';
 import Swal from 'sweetalert2';
+import { catchError, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
+declare var $: any;
+declare var bootstrap: any;
 
-export class FailedRecord {
-  NameOfBusiness: string;
-  TradingName: string;
-  Province: string;
-  Ward: string;
-  ContactPerson: string;
+const apiUrl = environment.apiUrl;
 
-  constructor(
-    NameOfBusiness: string,
-    TradingName: string,
-    Province: string,
-    Ward: string,
-    ContactPerson: string
-  ) {
-    this.NameOfBusiness = NameOfBusiness;
-    this.TradingName = TradingName;
-    this.Province = Province;
-    this.Ward = Ward;
-    this.ContactPerson = ContactPerson;
-  }
-}
-
-// Define an interface for the response structure
-interface BeneficiaryResponse {
-  message: string;
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  data: {
-    HouseholdIdentifierNumber: string;
-    Name: string;
-    Surname: string;
-    Status: string;
-  }[];
+interface UploadResponse {
+  message: string; totalRecords: number; inserted: number;
+  updated: number; failed: number; failedRecords: any[];
 }
 
 @Component({
   selector: 'benupload',
   templateUrl: './mse.html',
 })
-export class Mse {
-  selectedcolumns: string[] = [];
-  beneficiaries: any[] = [];
-  fileToUpload: File | null = null; // Store the selected file
-  failedRecords: FailedRecord[] = [];
+export class Mse implements OnInit, AfterViewInit {
+  fileToUpload: File | null = null;
+  failedRecords: any[] = [];
+  uploadSummary: any = null;
+  allMSE: any[] = [];
+  summaryStats: any = null;
+  selectedRecord: any = null;
+  dataTable: any;
 
-  // Define the structure of the columns
- columns = [
-  { data: 'NameOfBusiness', title: 'NameOfBusiness' },
-  { data: 'TradingName', title: 'TradingName' },
-  { data: 'RegistrationStatus', title: 'RegistrationStatus' },
-  { data: 'ContactPerson', title: 'ContactPerson' },
-  { data: 'PhysicalAddress', title: 'PhysicalAddress' },
-  { data: 'YearsOfOperation', title: 'YearsOfOperation' },
-  { data: 'OwnerSex', title: 'OwnerSex' },
-  { data: 'OwnerAge', title: 'OwnerAge' },
-  { data: 'OwnerDOB', title: 'OwnerDOB' },
-  { data: 'ContactNo', title: 'ContactNo' },
-  { data: 'Province', title: 'Province' },
-  { data: 'District', title: 'District' },
-  { data: 'Ward', title: 'Ward' },
-  { data: 'GPS', title: 'GPS' },
-  { data: 'GPSLatitude', title: 'GPSLatitude' },
-  { data: 'GPSLongitude', title: 'GPSLongitude' },
-  { data: 'GPSAltitude', title: 'GPSAltitude' },
-  { data: 'GPSPrecision', title: 'GPSPrecision' },
-  { data: 'NumberOfMales', title: 'NumberOfMales' },
-  { data: 'NumberOfFemales', title: 'NumberOfFemales' },
-  { data: 'Total', title: 'Total' },
-  { data: 'MaleBeneficiaries', title: 'MaleBeneficiaries' },
-  { data: 'FemaleBeneficiaries', title: 'FemaleBeneficiaries' },
-];
+  columns = [
+    { data: 'id',                  title: 'ID',                   defaultContent: '' },
+    { data: 'nameOfBusiness',      title: 'Name Of Business',     defaultContent: '' },
+    { data: 'tradingName',         title: 'Trading Name',         defaultContent: '' },
+    { data: 'registrationStatus',  title: 'Registration Status',  defaultContent: '' },
+    { data: 'contactPerson',       title: 'Contact Person',       defaultContent: '' },
+    { data: 'physicalAddress',     title: 'Physical Address',     defaultContent: '' },
+    { data: 'yearsOfOperation',    title: 'Years Of Operation',   defaultContent: '' },
+    { data: 'ownerSex',            title: 'Owner Sex',            defaultContent: '' },
+    { data: 'ownerAge',            title: 'Owner Age',            defaultContent: '' },
+    { data: 'ownerDOB',            title: 'Owner DOB',            defaultContent: '' },
+    { data: 'contactNo',           title: 'Contact No',           defaultContent: '' },
+    { data: 'province',            title: 'Province',             defaultContent: '' },
+    { data: 'district',            title: 'District',             defaultContent: '' },
+    { data: 'ward',                title: 'Ward',                 defaultContent: '' },
+    { data: 'gps',                 title: 'GPS',                  defaultContent: '' },
+    { data: 'gpsLatitude',         title: 'GPS Latitude',         defaultContent: '' },
+    { data: 'gpsLongitude',        title: 'GPS Longitude',        defaultContent: '' },
+    { data: 'gpsAltitude',         title: 'GPS Altitude',         defaultContent: '' },
+    { data: 'gpsPrecision',        title: 'GPS Precision',        defaultContent: '' },
+    { data: 'numberOfMales',       title: 'Number Of Males',      defaultContent: '' },
+    { data: 'numberOfFemales',     title: 'Number Of Females',    defaultContent: '' },
+    { data: 'total',               title: 'Total',                defaultContent: '' },
+    { data: 'maleBeneficiaries',   title: 'Male Beneficiaries',   defaultContent: '' },
+    { data: 'femaleBeneficiaries', title: 'Female Beneficiaries', defaultContent: '' },
+  ];
 
-  constructor(private http: HttpClient) {} // Inject HttpClient
+  constructor(private http: HttpClient) {}
 
-  // Function to handle file input change
+  ngOnInit() { this.fetchAllMSE(); }
+  ngAfterViewInit() {}
+
   onFileChange(evt: any) {
     const target: DataTransfer = <DataTransfer>evt.target;
-
-    // Handle the case where multiple files are selected
-    if (target.files.length !== 1) {
-      console.error('Cannot use multiple files');
-      return;
-    }
-
-    // Store the file for later upload
+    if (target.files.length !== 1) return;
     this.fileToUpload = target.files[0];
-
     const reader: FileReader = new FileReader();
     reader.onload = (e: any) => {
-      const bstr: string = e.target.result;
-      const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
-      const wsname: string = wb.SheetNames[0];
-      const ws: XLSX.WorkSheet = wb.Sheets[wsname];
-
-      const rawData = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      this.beneficiaries = this.mapDataToBeneficiaries(rawData);
-
-      console.log('Beneficiaries Data:', this.beneficiaries);
+      const wb: XLSX.WorkBook = XLSX.read(e.target.result, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      this.allMSE = this.mapDataToMSE(XLSX.utils.sheet_to_json(ws, { header: 1 }));
     };
-
-    // Read the file as binary string
     reader.readAsBinaryString(this.fileToUpload);
   }
 
-  // Map Excel data to beneficiaries structure
-mapDataToBeneficiaries(data: any[]): any[] {
-  return data.slice(1).map((row: any) => ({  // skip header row
-    NameOfBusiness: row[0],
-    TradingName: row[1],
-    RegistrationStatus: row[2],
-    ContactPerson: row[3],
-    PhysicalAddress: row[4],
-    YearsOfOperation: row[5],
-    OwnerSex: row[6],
-    OwnerAge: row[7],
-    OwnerDOB: row[8],
-    ContactNo: row[9],
-    Province: row[10],
-    District: row[11],
-    Ward: row[12],
-    GPS: row[13],
-    GPSLatitude: row[14],
-    GPSLongitude: row[15],
-    GPSAltitude: row[16],
-    GPSPrecision: row[17],
-    NumberOfMales: row[18],
-    NumberOfFemales: row[19],
-    Total: row[20],
-    MaleBeneficiaries: row[21],
-    FemaleBeneficiaries: row[22],
-  }));
-}
-  beneficiariesData: any[] = [];
-  // Function to upload the file and send selected data to the API
-sendSelectedData() {
-  if (!this.fileToUpload) {
+  mapDataToMSE(data: any[]): any[] {
+    return data.slice(1).map((row: any) => ({
+      nameOfBusiness:     row[0],
+      tradingName:        row[1],
+      registrationStatus: row[2],
+      contactPerson:      row[3],
+      physicalAddress:    row[4],
+      yearsOfOperation:   row[5],
+      ownerSex:           row[6],
+      ownerAge:           row[7],
+      ownerDOB:           row[8],
+      contactNo:          row[9],
+      province:           row[10],
+      district:           row[11],
+      ward:               row[12],
+      gps:                row[13],
+      gpsLatitude:        row[14],
+      gpsLongitude:       row[15],
+      gpsAltitude:        row[16],
+      gpsPrecision:       row[17],
+      numberOfMales:      row[18],
+      numberOfFemales:    row[19],
+      total:              row[20],
+      maleBeneficiaries:  row[21],
+      femaleBeneficiaries: row[22],
+    }));
+  }
+
+  buildSummary(data: any[]) {
+    const total            = data.length;
+    const maleOwned        = data.filter(r => (r.ownerSex || '').toLowerCase().startsWith('m')).length;
+    const femaleOwned      = data.filter(r => (r.ownerSex || '').toLowerCase().startsWith('f')).length;
+    const registered       = data.filter(r => (r.registrationStatus || '').toLowerCase() === 'registered').length;
+    const totalMaleBen     = data.reduce((s, r) => s + (Number(r.maleBeneficiaries) || 0), 0);
+    const totalFemaleBen   = data.reduce((s, r) => s + (Number(r.femaleBeneficiaries) || 0), 0);
+    const totalBeneficiaries = data.reduce((s, r) => s + (Number(r.total) || 0), 0);
+    this.summaryStats = {
+      total, maleOwned, femaleOwned, registered,
+      totalMaleBen, totalFemaleBen, totalBeneficiaries,
+    };
+  }
+
+  openPreview(record: any) {
+    this.selectedRecord = record;
+    setTimeout(() => {
+      const el = document.getElementById('previewModal');
+      if (el) new bootstrap.Modal(el).show();
+    }, 0);
+  }
+
+  sendSelectedData() {
+    if (!this.fileToUpload) {
+      Swal.fire({ icon: 'error', title: 'No File Selected', text: 'Please select a file to upload.' });
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', this.fileToUpload, this.fileToUpload.name);
+
+    this.http.post<UploadResponse>(`${apiUrl}/api/beneficiary/MseExcelUpload`, formData)
+      .pipe(catchError(err => {
+        Swal.fire({ icon: 'error', title: 'Upload Failed', text: err.message || 'Error uploading file.' });
+        return throwError(() => err);
+      }))
+      .subscribe(response => {
+        this.failedRecords = response.failedRecords ?? [];
+        this.uploadSummary = {
+          totalRecords: response.totalRecords ?? (response.inserted + response.updated + response.failed),
+          inserted: response.inserted,
+          updated:  response.updated,
+          failed:   response.failed,
+        };
+        this.fetchAllMSE();
+      });
+  }
+
+  // ── updated: now uses int id ──────────────────────────────────────────────
+  deleteMSE(id: number, nameOfBusiness: string) {
     Swal.fire({
-      icon: 'error',
-      title: 'No File Selected',
-      text: 'Please select a file to upload.',
+      title: 'Are you sure?',
+      icon: 'warning',
+      showCancelButton: true,
+      text: `Permanently delete: ${nameOfBusiness}.`,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!',
+    }).then(result => {
+      if (!result.isConfirmed) return;
+      this.http
+        .delete(`${apiUrl}/api/beneficiary/DeleteMSE/${id}`)
+        .pipe(catchError(err => {
+          Swal.fire({ icon: 'error', title: 'Delete Failed', text: err.message });
+          return throwError(() => err);
+        }))
+        .subscribe(() => {
+          Swal.fire({ icon: 'success', title: 'Deleted!', text: 'MSE record deleted.' });
+          if (this.dataTable) {
+            this.dataTable.destroy();
+            this.dataTable = null;
+          }
+          this.fetchAllMSE();
+        });
     });
-    return;
   }
 
-  const formData = new FormData();
-  formData.append('file', this.fileToUpload, this.fileToUpload.name);
-
-  this.http
-    .post<any>(
-      environment.apiUrl + '/api/beneficiary/MseExcelUpload',
-      formData
-    )
-    .pipe(catchError(this.handleError))
-    .subscribe(
-      (response) => {
-        Swal.fire({
-          icon: 'success',
-          title: 'Upload Complete',
-          html: `
-            Total Records: ${response.totalRecords} <br/>
-            Inserted: ${response.inserted} <br/>
-            Updated: ${response.updated} <br/>
-            Failed: ${response.failed}
-          `,
-        });
-
-        // Populate failed records table
-        this.failedRecords = response.failedRecords || [];
-      },
-      (error) => {
-        Swal.fire({
-          icon: 'error',
-          title: 'Upload Failed',
-          text: error.message || 'An error occurred while uploading the file.',
-        });
-      }
-    );
-}
-
-  // Error handling function
-  private handleError(error: any) {
-    console.error('An error occurred:', error);
-    return throwError(error);
+  // ── updated: correct endpoint ─────────────────────────────────────────────
+  fetchAllMSE() {
+    this.http.get<any[]>(`${apiUrl}/api/beneficiary/GetMSE`)
+      .pipe(catchError(err => {
+        console.error('Error fetching MSE:', err);
+        return throwError(() => err);
+      }))
+      .subscribe(data => {
+        console.log('MSE data from API:', data);
+        this.allMSE = data;
+        this.buildSummary(data);
+        if (!this.dataTable) {
+          setTimeout(() => this.initializeDataTable(data), 1);
+        } else {
+          this.dataTable.clear().rows.add(data).draw();
+        }
+      });
   }
 
-  // Function to display selected columns' data (for testing)
-  showData() {
-    if (this.selectedcolumns.length === 0) {
-      console.warn('No columns selected!');
+  private initializeDataTable(data: any[]) {
+    if (!data || data.length === 0) {
+      console.warn('No MSE data to display.');
       return;
     }
 
-    const displayedData = this.beneficiaries.map((beneficiary) =>
-      this.selectedcolumns.reduce((result: any, col: string) => {
-        result[col] = beneficiary[col];
-        return result;
-      }, {})
-    );
+    if (this.dataTable) {
+      this.dataTable.destroy();
+      this.dataTable = null;
+    }
 
-    console.log('Filtered Data based on selected columns:', displayedData);
+    const actionCols = [
+      {
+        data: null, title: 'Preview', defaultContent: '',
+        createdCell: (cell: any, _: any, row: any) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-sm btn-outline-info me-1';
+          btn.innerHTML = '<i class="fa fa-eye"></i>';
+          btn.addEventListener('click', () => this.openPreview(row));
+          cell.appendChild(btn);
+        },
+      },
+      {
+        data: null, title: 'Delete', defaultContent: '',
+        createdCell: (cell: any, _: any, row: any) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-sm btn-danger';
+          btn.innerHTML = '<i class="fa fa-trash"></i>';
+          // ── updated: pass row.id instead of string keys ──────────────────
+          btn.addEventListener('click', () => this.deleteMSE(row.id, row.nameOfBusiness));
+          cell.appendChild(btn);
+        },
+      },
+    ];
+
+    this.dataTable = $('#dtMSE').DataTable({
+      processing:  true,
+      pagingType:  'full_numbers',
+      pageLength:  10,
+      data,
+      columns:     [...this.columns, ...actionCols],
+      dom:         'BfrtipP',
+      buttons:     ['copy', 'print', 'excel', 'colvis'],
+      initComplete: function (this: any) {
+        const api       = this.api();
+        const searchRow = document.createElement('tr');
+        api.columns().every(function (this: any) {
+          const col   = this;
+          const th    = document.createElement('th');
+          const input = document.createElement('input');
+          input.placeholder = 'Search';
+          input.className   = 'form-control form-control-sm';
+          input.addEventListener('keyup', function (this: HTMLInputElement) {
+            col.search(this.value).draw();
+          });
+          th.appendChild(input);
+          searchRow.appendChild(th);
+        });
+        api.table().header().querySelector('tr').insertAdjacentElement('afterend', searchRow);
+      },
+    });
   }
 }

@@ -33,7 +33,6 @@ export class AppointmentsComponent implements OnInit {
   endDate: any;
   data: any;
 
-
   constructor(private http: HttpClient) { }
 
   private apiUrl = apiUrl;
@@ -42,11 +41,7 @@ export class AppointmentsComponent implements OnInit {
     var data = localStorage.getItem('currentUser');
     this.currentUser = data ? JSON.parse(data) : null;
     this.getRegister();
-
   }
-
-
-
 
   filter(): void {
     if (!this.startDate || !this.endDate) return;
@@ -64,18 +59,13 @@ export class AppointmentsComponent implements OnInit {
         && activityEndDate <= rangeEnd;
     });
 
-    console.log('Filtered Data:', filteredData);
-
     this.dataTable.clear().rows.add(filteredData).draw();
   }
 
   resetFilter(): void {
-    // Clearing start and end dates
     this.startDate = null;
     this.endDate = null;
-
-    // Resetting the DataTable to display the original data
-    this.getRegister(); // Reload original data
+    this.getRegister();
   }
 
   public getRegister() {
@@ -97,6 +87,7 @@ export class AppointmentsComponent implements OnInit {
       }
     );
   }
+
   private initializeDataTable(data: any[]) {
     if (!data || data.length === 0) {
       console.error('No data available.');
@@ -107,6 +98,7 @@ export class AppointmentsComponent implements OnInit {
       data: key,
       title: key,
     }));
+
     const actionButtons = [
       // EDIT BUTTON
       {
@@ -143,8 +135,11 @@ export class AppointmentsComponent implements OnInit {
           colIndex: number
         ) => {
           $(cell).on('click', () => {
-            const url =
-              apiUrl + '/GeneralActivity/DownloadParticipants/' + rowData.Id;
+            // ── Only append ?groupType when row is STAKEHOLDER ──────
+            const isStakeholder = rowData.GroupType === 'STAKEHOLDER';
+            const url = isStakeholder
+              ? `${apiUrl}/GeneralActivity/DownloadParticipants/${rowData.Id}?groupType=STAKEHOLDER`
+              : `${apiUrl}/GeneralActivity/DownloadParticipants/${rowData.Id}`;
 
             this.http.get(url, { responseType: 'blob' }).subscribe(
               (response: Blob) => {
@@ -153,12 +148,10 @@ export class AppointmentsComponent implements OnInit {
                 });
 
                 const downloadUrl = window.URL.createObjectURL(blob);
-
                 const link = document.createElement('a');
                 link.href = downloadUrl;
-                link.download = 'Participants_' + rowData.Id + '.xlsx';
+                link.download = `Participants_${rowData.Id}_${rowData.GroupType}.xlsx`;
                 link.click();
-
                 window.URL.revokeObjectURL(downloadUrl);
 
                 Swal.fire({
@@ -207,21 +200,11 @@ export class AppointmentsComponent implements OnInit {
 
                 this.http.delete(url).subscribe(
                   () => {
-                    Swal.fire(
-                      'Deleted!',
-                      'The record has been deleted.',
-                      'success'
-                    );
-
-                    // remove row from table
+                    Swal.fire('Deleted!', 'The record has been deleted.', 'success');
                     this.dataTable.row($(cell).parents('tr')).remove().draw();
                   },
                   () => {
-                    Swal.fire(
-                      'Error!',
-                      'Something went wrong while deleting.',
-                      'error'
-                    );
+                    Swal.fire('Error!', 'Something went wrong while deleting.', 'error');
                   }
                 );
               }
@@ -231,7 +214,6 @@ export class AppointmentsComponent implements OnInit {
       },
     ];
 
-    // Ensure action buttons come FIRST
     const updatedColumns = [...actionButtons, ...columns];
 
     const dtOptions: any = {

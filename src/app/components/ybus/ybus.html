@@ -1,0 +1,161 @@
+<!-- ===================== MODAL ===================== -->
+<div class="modal fade" id="ybumodal" tabindex="-1" role="dialog" aria-labelledby="youthbusinessunitprojects"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header m-0">Youth Business Unit
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="card card-plain">
+                    <div class="card-body">
+                        <form role="form text-left" class="tab-content">
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuName">Name</label>
+                                    <input class="form-control" type="text" id="ybuName" [(ngModel)]="ybu.name"
+                                        name="name">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuProvince">Province</label>
+                                    <select class="form-control" id="ybuProvince" [(ngModel)]="ybu.province"
+                                        name="province" (change)="onProvinceSelect($event)">
+                                        <option value="" disabled selected>Select Province</option>
+                                        <option *ngFor="let item of provinces" value={{item.Name}}>{{item.Name}}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuDistrict">District</label>
+                                    <select class="form-control" id="ybuDistrict" [(ngModel)]="ybu.district"
+                                        name="district" (change)="onDistrictSelect($event)">
+                                        <option value="" disabled selected>Select District</option>
+                                        <option *ngFor="let item of filteredDistricts" value={{item.Name}}>{{item.Name}}
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuWard">Ward</label>
+                                    <select class="form-control" id="ybuWard" [(ngModel)]="ybu.ward" name="ward">
+                                        <option *ngFor="let item of filteredWards" value={{item.Name}}>{{item.Name}}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuVillage">Village</label>
+                                    <input class="form-control" type="text" id="ybuVillage"
+                                        [(ngModel)]="ybu.village" name="village">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuLatitude">Latitude</label>
+                                    <input class="form-control" type="number" id="ybuLatitude"
+                                        [(ngModel)]="ybu.latitude" name="latitude">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuLongitude">Longitude</label>
+                                    <input class="form-control" type="number" id="ybuLongitude"
+                                        [(ngModel)]="ybu.longitude" name="longitude">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuNumberOfHouseholds">Number of Households</label>
+                                    <input class="form-control" type="number" id="ybuNumberOfHouseholds"
+                                        [(ngModel)]="ybu.numberOfHouseholds" name="numberOfHouseholds">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuNumberOfIndividuals">Number of Individuals</label>
+                                    <input class="form-control" type="number" id="ybuNumberOfIndividuals"
+                                        [(ngModel)]="ybu.numberOfIndividuals" name="numberOfIndividuals">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuMen">Men</label>
+                                    <input class="form-control" type="number" id="ybuMen" [(ngModel)]="ybu.men"
+                                        name="men">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuWomen">Women</label>
+                                    <input class="form-control" type="number" id="ybuWomen" [(ngModel)]="ybu.women"
+                                        name="women">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="ybuYouth">Youth</label>
+                                    <input class="form-control" type="number" id="ybuYouth" [(ngModel)]="ybu.youth"
+                                        name="youth">
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button *ngIf="ybu.id === 0 || ybu.id === undefined" type="button"
+                    class="btn bg-gradient-primary" (click)="createYouthBusinessUnit()">Save</button>
+                <button *ngIf="ybu.id > 0 && currentUser.permissions.includes('AddOrEditYouthBusinessUnit')"
+                    type="button" class="btn bg-gradient-primary" (click)="updateYouthBusinessUnit()">Update</button>
+                <button type="button" class="btn btn-link  ml-auto" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== LIST ===================== -->
+<div class="card">
+    <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+        <h6>Youth Business Units</h6>
+        <button type="button" class="btn bg-gradient-primary btn-sm mb-0" data-bs-toggle="modal"
+            data-bs-target="#ybumodal" (click)="openAddModal()">
+            + Add Youth Business Unit
+        </button>
+    </div>
+    <div class="card-body px-0 pt-0 pb-2">
+        <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Name</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Province</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">District</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Ward</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Village</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Households</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Individuals</th>
+                        <th class="text-secondary opacity-7"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of ybus">
+                        <td>{{item.name}}</td>
+                        <td>{{item.province}}</td>
+                        <td>{{item.district}}</td>
+                        <td>{{item.ward}}</td>
+                        <td>{{item.village}}</td>
+                        <td>{{item.numberOfHouseholds}}</td>
+                        <td>{{item.numberOfIndividuals}}</td>
+                        <td>
+                            <button type="button" class="btn btn-link text-dark px-2 mb-0" data-bs-toggle="modal"
+                                data-bs-target="#ybumodal" (click)="openEditModal(item)">
+                                Edit
+                            </button>
+                            <button type="button" class="btn btn-link text-danger px-2 mb-0"
+                                (click)="deleteYouthBusinessUnit(item.id)">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="ybus.length === 0">
+                        <td colspan="8" class="text-center">No records found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
